@@ -1,0 +1,624 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PRICE</title>
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+
+html{
+ min-height:100%;
+ overflow-y:auto;
+ scroll-behavior:smooth;
+}
+
+body{
+ background:#000;
+ color:#f5f5f5;
+ font-family:Georgia,serif;
+ min-height:100vh;
+ overflow-x:hidden;
+ padding-bottom:85px;
+ -webkit-overflow-scrolling:touch;
+}
+
+header{
+ height:85px;
+ padding:25px 18px 12px;
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+}
+
+.logo{font-size:29px;letter-spacing:3px}
+
+.profile-icon{
+ width:38px;height:38px;
+ border:1px solid #333;
+ border-radius:50%;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ font-size:17px;
+ background:#111;
+ cursor:pointer;
+ transition:.25s;
+}
+
+.profile-icon:active{transform:scale(.88)}
+
+main{
+ padding:0 16px 30px;
+ max-width:600px;
+ margin:auto;
+}
+
+.page{display:none}
+
+.page.active{
+ display:block;
+ animation:pageAppear .35s ease both;
+}
+
+h1{
+ font-size:25px;
+ font-weight:normal;
+ margin:17px 0 20px;
+}
+
+h2{
+ font-size:19px;
+ font-weight:normal;
+ margin:25px 0 13px;
+}
+
+.card{
+ background:#101010;
+ border:1px solid #252525;
+ border-radius:17px;
+ padding:17px;
+ margin-bottom:11px;
+}
+
+.balance{min-height:130px}
+
+.muted{color:#888;font-size:12px}
+
+.total{font-size:30px;margin:9px 0}
+
+.wallet-name{font-size:13px;color:#aaa}
+
+.functions{
+ display:grid;
+ grid-template-columns:1fr 1fr;
+ gap:9px;
+}
+
+.function{
+ height:112px;
+ display:flex;
+ flex-direction:column;
+ justify-content:space-between;
+ background:#101010;
+ border:1px solid #252525;
+ border-radius:15px;
+ padding:14px;
+ cursor:pointer;
+ transition:transform .25s,background .25s;
+}
+
+.function:active{
+ transform:scale(.96);
+ background:#1b1b1b;
+}
+
+.function strong{
+ font-size:15px;
+ font-weight:normal;
+}
+
+.symbol{font-size:22px;color:#ddd}
+
+.promo{
+ padding:20px;
+ text-align:center;
+ margin-top:17px;
+}
+
+.promo strong{
+ font-size:16px;
+ font-weight:normal;
+}
+
+.promo p{
+ font-size:12px;
+ color:#888;
+ margin-top:8px;
+ line-height:1.5;
+}
+
+.bottom{
+ position:fixed;
+ bottom:0;
+ left:0;
+ right:0;
+ height:69px;
+ background:#080808;
+ border-top:1px solid #222;
+ display:flex;
+ justify-content:space-around;
+ align-items:center;
+ z-index:10;
+ padding-bottom:env(safe-area-inset-bottom);
+}
+
+.nav{
+ flex:1;
+ text-align:center;
+ color:#777;
+ font-family:Arial,sans-serif;
+ font-size:10px;
+ cursor:pointer;
+ transition:.25s;
+}
+
+.nav.active{color:#fff}
+
+.nav:active{transform:scale(.9)}
+
+.ico{
+ font-size:19px;
+ display:block;
+ margin-bottom:3px;
+}
+
+.primary{width:100%;margin-top:12px}
+
+button{
+ border:1px solid #333;
+ background:#1b1b1b;
+ color:white;
+ border-radius:11px;
+ padding:12px 15px;
+ font-size:13px;
+ font-family:inherit;
+ cursor:pointer;
+ transition:transform .2s,background .2s;
+}
+
+button:active{
+ transform:scale(.96);
+ background:#292929;
+}
+
+input,select,textarea{
+ width:100%;
+ background:#080808;
+ border:1px solid #333;
+ border-radius:10px;
+ color:#fff;
+ padding:13px;
+ margin:7px 0;
+ font-size:13px;
+ outline:none;
+ font-family:Arial,sans-serif;
+ transition:border-color .25s;
+}
+
+input:focus,select:focus,textarea:focus{border-color:#777}
+
+textarea{resize:vertical;min-height:85px}
+
+.deal-row,.currency-row{
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ padding:13px 0;
+ border-bottom:1px solid #222;
+ font-size:14px;
+}
+
+.currency-row:last-child,.deal-row:last-child{border:0}
+
+.currency-name{color:#aaa}
+
+.currency-value{font-size:14px}
+
+.profile-title{font-size:18px;margin-bottom:8px}
+
+.profile-info{font-size:12px;color:#888}
+
+.back{margin:0 0 14px;padding:8px 13px}
+
+.notice{
+ color:#888;
+ font-size:12px;
+ line-height:1.5;
+ margin-top:12px;
+}
+
+.field-label{
+ display:block;
+ margin-top:14px;
+ color:#aaa;
+ font-size:12px;
+}
+
+.category{height:100px}
+
+.category .symbol{font-size:24px}
+
+.category strong{font-size:14px}
+
+.step-number{color:#777;font-size:12px}
+
+/* Появление элементов при прокрутке */
+
+.reveal{
+ opacity:0;
+ transform:translateY(25px);
+ transition:
+  opacity .65s ease,
+  transform .65s cubic-bezier(.2,.7,.2,1);
+}
+
+.reveal.visible{
+ opacity:1;
+ transform:translateY(0);
+}
+
+@keyframes pageAppear{
+ from{opacity:0;transform:translateY(8px)}
+ to{opacity:1;transform:translateY(0)}
+}
+
+@media(prefers-reduced-motion:reduce){
+ *,*::before,*::after{
+  animation:none!important;
+  transition:none!important;
+  transform:none!important;
+ }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+ <div class="logo">PRICE</div>
+ <div class="profile-icon" onclick="showPage('profile')">♙</div>
+</header>
+
+<main>
+
+<section id="home" class="page active">
+
+ <div class="card balance reveal">
+  <div class="muted">Общий баланс</div>
+  <div class="total">0.00 USDT</div>
+  <div class="wallet-name">Ваш кошелёк PRICE</div>
+ </div>
+
+ <h2 class="reveal">Основные функции</h2>
+
+ <div class="functions">
+  <div class="function reveal" onclick="showPage('create')">
+   <span class="symbol">＋</span>
+   <strong>Создать сделку</strong>
+  </div>
+
+  <div class="function reveal" onclick="showPage('deals')">
+   <span class="symbol">◇</span>
+   <strong>Мои сделки</strong>
+  </div>
+
+  <div class="function reveal" onclick="showPage('wallet')">
+   <span class="symbol">▱</span>
+   <strong>Кошелёк</strong>
+  </div>
+
+  <div class="function reveal" onclick="showPage('profile')">
+   <span class="symbol">♙</span>
+   <strong>Профиль</strong>
+  </div>
+
+  <div class="function reveal" onclick="showPage('support')">
+   <span class="symbol">✉</span>
+   <strong>Поддержка</strong>
+  </div>
+ </div>
+
+ <div class="card promo reveal">
+  <strong>Безопасные сделки с гарантией</strong>
+  <p>Покупайте и продавайте цифровые товары через PRICE</p>
+ </div>
+
+ <h2 class="reveal">Маркетплейс PRICE</h2>
+
+ <div class="functions">
+  <div class="function category reveal" onclick="showPage('create')">
+   <span class="symbol">◇</span>
+   <strong>NFT-подарки</strong>
+  </div>
+
+  <div class="function category reveal" onclick="showPage('create')">
+   <span class="symbol">▣</span>
+   <strong>Цифровые товары</strong>
+  </div>
+
+  <div class="function category reveal" onclick="showPage('create')">
+   <span class="symbol">⌘</span>
+   <strong>Аккаунты</strong>
+  </div>
+
+  <div class="function category reveal" onclick="showPage('create')">
+   <span class="symbol">✧</span>
+   <strong>Услуги</strong>
+  </div>
+ </div>
+
+ <h2 class="reveal">Почему выбирают PRICE</h2>
+
+ <div class="card reveal">
+  <div class="deal-row">
+   <span>Безопасность</span>
+   <span class="muted">Сопровождение сделок</span>
+  </div>
+  <div class="deal-row">
+   <span>Удобство</span>
+   <span class="muted">Всё в Telegram</span>
+  </div>
+  <div class="deal-row">
+   <span>Разные валюты</span>
+   <span class="muted">5 валют</span>
+  </div>
+  <div class="deal-row">
+   <span>Поддержка</span>
+   <span class="muted">Помощь пользователям</span>
+  </div>
+ </div>
+
+ <h2 class="reveal">Как работает PRICE</h2>
+
+ <div class="card reveal">
+  <div class="deal-row">
+   <span><span class="step-number">01.</span> Создайте сделку</span>
+   <span class="symbol">＋</span>
+  </div>
+  <div class="deal-row">
+   <span><span class="step-number">02.</span> Пригласите участника</span>
+   <span class="symbol">◇</span>
+  </div>
+  <div class="deal-row">
+   <span><span class="step-number">03.</span> Выполните условия</span>
+   <span class="symbol">▣</span>
+  </div>
+  <div class="deal-row">
+   <span><span class="step-number">04.</span> Завершите сделку</span>
+   <span class="symbol">✓</span>
+  </div>
+ </div>
+
+ <h2 class="reveal">Возможности платформы</h2>
+
+ <div class="card reveal">
+  <p style="font-size:17px;margin-bottom:10px">
+   PRICE — больше, чем сделки
+  </p>
+  <p class="notice">
+   Платформа для покупки и продажи цифровых товаров.
+   Создавайте сделки, управляйте кошельком и следите
+   за своими операциями в одном месте.
+  </p>
+  <button class="primary" onclick="showPage('create')">
+   Создать сделку
+  </button>
+ </div>
+
+</section>
+
+<section id="create" class="page">
+ <button class="back" onclick="showPage('home')">← Назад</button>
+ <h1>Создать сделку</h1>
+
+ <div class="card">
+  <label class="field-label">Ваша роль</label>
+  <select id="role">
+   <option value="seller">Я продавец</option>
+   <option value="buyer">Я покупатель</option>
+  </select>
+
+  <label class="field-label">Название товара</label>
+  <input id="product" placeholder="Название товара">
+
+  <label class="field-label">Ссылка на товар (если есть)</label>
+  <input id="productLink" type="url" placeholder="Ссылка необязательна">
+
+  <label class="field-label">Описание товара</label>
+  <textarea id="description" placeholder="Дополнительная информация"></textarea>
+
+  <label class="field-label">Сумма сделки</label>
+  <input id="amount" type="number" min="0" step="any" placeholder="Введите сумму">
+
+  <label class="field-label">Валюта</label>
+  <select id="currency">
+   <option>TON</option>
+   <option>USDT</option>
+   <option>STARS</option>
+   <option>EUR</option>
+   <option>RUB</option>
+  </select>
+
+  <button class="primary" onclick="createDeal()">Продолжить</button>
+  <p class="notice">Комиссия сервиса — 6,5%.</p>
+ </div>
+</section>
+
+<section id="deals" class="page">
+ <button class="back" onclick="showPage('home')">← Назад</button>
+ <h1>Мои сделки</h1>
+ <button onclick="showPage('create')">＋ Создать сделку</button>
+ <div class="card" style="margin-top:13px">
+  <div class="muted">Ваши сделки</div>
+  <p style="font-size:13px;color:#888;margin-top:12px">Пока нет активных сделок</p>
+ </div>
+</section>
+
+<section id="wallet" class="page">
+ <button class="back" onclick="showPage('home')">← Назад</button>
+ <h1>Кошелёк</h1>
+ <div class="card">
+  <div class="muted">Ваш баланс</div>
+  <div class="currency-row"><span class="currency-name">TON</span><span class="currency-value">0</span></div>
+  <div class="currency-row"><span class="currency-name">USDT</span><span class="currency-value">0</span></div>
+  <div class="currency-row"><span class="currency-name">STARS</span><span class="currency-value">0</span></div>
+  <div class="currency-row"><span class="currency-name">EUR</span><span class="currency-value">0</span></div>
+  <div class="currency-row"><span class="currency-name">RUB</span><span class="currency-value">0</span></div>
+ </div>
+ <div class="card">
+  <button class="primary" onclick="alert('Пополнение пока не подключено')">Пополнить</button>
+  <button class="primary" onclick="alert('Вывод пока не подключён')">Вывести</button>
+ </div>
+</section>
+
+<section id="profile" class="page">
+ <button class="back" onclick="showPage('home')">← Назад</button>
+ <h1>Профиль</h1>
+ <div class="card">
+  <div class="profile-title">Пользователь PRICE</div>
+  <div class="profile-info">Ваш аккаунт</div>
+ </div>
+ <div class="card">
+  <div class="deal-row" onclick="alert('Настройки языка пока не подключены')">Язык <span>Русский　›</span></div>
+  <div class="deal-row" onclick="showPage('support')">Поддержка <span>›</span></div>
+ </div>
+</section>
+
+<section id="support" class="page">
+ <button class="back" onclick="showPage('home')">← Назад</button>
+ <h1>Поддержка</h1>
+ <div class="card">
+  <div class="muted">Ваше сообщение</div>
+  <textarea id="supportText" placeholder="Напишите сообщение"></textarea>
+  <button class="primary" onclick="sendSupport()">Отправить</button>
+  <p class="notice">Отправка сообщений пока не подключена к боту.</p>
+ </div>
+</section>
+
+</main>
+
+<nav class="bottom">
+ <div class="nav active" onclick="showPage('home')">
+  <span class="ico">⌂</span>Главная
+ </div>
+ <div class="nav" onclick="showPage('deals')">
+  <span class="ico">◇</span>Сделки
+ </div>
+ <div class="nav" onclick="showPage('wallet')">
+  <span class="ico">▱</span>Кошелёк
+ </div>
+ <div class="nav" onclick="showPage('profile')">
+  <span class="ico">♙</span>Профиль
+ </div>
+</nav>
+
+<script>
+let revealObserver;
+
+function setupReveal(){
+ if(revealObserver) revealObserver.disconnect();
+
+ revealObserver=new IntersectionObserver((entries)=>{
+  entries.forEach(entry=>{
+   if(entry.isIntersecting){
+    entry.target.classList.add('visible');
+    revealObserver.unobserve(entry.target);
+   }
+  });
+ },{
+  threshold:0.12
+ });
+
+ document.querySelectorAll('.page.active .reveal:not(.visible)')
+ .forEach(element=>revealObserver.observe(element));
+}
+
+function showPage(name){
+ document.querySelectorAll('.page').forEach(p=>{
+  p.classList.remove('active');
+ });
+
+ const page=document.getElementById(name);
+ if(page) page.classList.add('active');
+
+ document.querySelectorAll('.nav').forEach(n=>{
+  n.classList.remove('active');
+ });
+
+ const map={home:0,deals:1,wallet:2,profile:3};
+
+ if(map[name]!==undefined){
+  document.querySelectorAll('.nav')[map[name]].classList.add('active');
+ }
+
+ window.scrollTo({top:0,behavior:'instant'});
+ setupReveal();
+}
+
+function createDeal(){
+ const product=document.getElementById('product').value.trim();
+ const link=document.getElementById('productLink').value.trim();
+ const description=document.getElementById('description').value.trim();
+ const amount=document.getElementById('amount').value;
+ const role=document.getElementById('role').value;
+ const currency=document.getElementById('currency').value;
+
+ if(!product){
+  alert('Введите название товара');
+  return;
+ }
+
+ if(!amount||Number(amount)<=0){
+  alert('Введите правильную сумму');
+  return;
+ }
+
+ if(link){
+  try{
+   const url=new URL(link);
+   if(!['http:','https:'].includes(url.protocol)){
+    alert('Укажите корректную ссылку');
+    return;
+   }
+  }catch(e){
+   alert('Укажите корректную ссылку');
+   return;
+  }
+ }
+
+ const deal={product,link,description,amount:Number(amount),role,currency};
+ console.log(deal);
+
+ alert('Данные заполнены. Для настоящего создания сделки необходимо подключить API PRICE.');
+}
+
+function sendSupport(){
+ const message=document.getElementById('supportText').value.trim();
+
+ if(!message){
+  alert('Введите сообщение');
+  return;
+ }
+
+ alert('Поддержка пока не подключена к боту.');
+}
+
+setupReveal();
+</script>
+
+</body>
+</html>
+
